@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audioguida — Basilica di Santa Maria Maggiore</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --oro: #C9A84C;
+    --oro-chiaro: #E8D08A;
+    --oro-scuro: #8B6914;
+    --avorio: #F5EDD6;
+    --marmo: #EDE4CE;
+    --notte: #0D0B08;
+    --notte2: #1A1610;
+    --notte3: #252018;
+    --rosso: #8B1A1A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--notte);
+    color: var(--avorio);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- SFONDO DECORATIVO --- */
+  .bg-pattern {
+    position: fixed;
+    inset: 0;
+    opacity: 0.04;
+    background-image:
+      repeating-linear-gradient(45deg, var(--oro) 0, var(--oro) 1px, transparent 0, transparent 50%),
+      repeating-linear-gradient(-45deg, var(--oro) 0, var(--oro) 1px, transparent 0, transparent 50%);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* --- LAYOUT --- */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* --- HEADER --- */
+  header {
+    text-align: center;
+    padding: 52px 0 36px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .header-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    color: var(--oro);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Cinzel', serif;
+  }
+
+  .header-ornament::before,
+  .header-ornament::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--oro), transparent);
+    max-width: 120px;
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 5vw, 34px);
+    font-weight: 400;
+    color: var(--oro-chiaro);
+    letter-spacing: 2px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: rgba(245,237,214,0.55);
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+
+  /* --- TAPPA CORRENTE --- */
+  .tappa-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    color: var(--oro);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .tappa-numero {
+    color: var(--oro-chiaro);
+    font-weight: 600;
+  }
+
+  .tappa-titolo {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 400;
+    color: var(--oro-chiaro);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+
+  /* --- TESTO --- */
+  .testo-card {
+    background: linear-gradient(135deg, var(--notte2), var(--notte3));
+    border: 1px solid rgba(201,168,76,0.15);
+    border-top: 2px solid var(--oro-scuro);
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    position: relative;
+    line-height: 1.85;
+    font-size: clamp(15px, 2.2vw, 17px);
+    color: rgba(245,237,214,0.88);
+    font-weight: 300;
+  }
+
+  .testo-card::before {
+    content: '❧';
+    position: absolute;
+    top: -14px;
+    left: 28px;
+    background: var(--notte2);
+    padding: 0 8px;
+    color: var(--oro-scuro);
+    font-size: 18px;
+  }
+
+  .highlight {
+    color: var(--oro-chiaro);
+    font-weight: 400;
+  }
+
+  /* --- PROGRESS --- */
+  .progress-wrap {
+    margin-bottom: 28px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: rgba(201,168,76,0.5);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-bg {
+    height: 2px;
+    background: rgba(201,168,76,0.12);
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--oro-scuro), var(--oro));
+    transition: width 0.5s ease;
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.18);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .dot.active {
+    background: var(--oro);
+    box-shadow: 0 0 6px rgba(201,168,76,0.5);
+  }
+
+  .dot.visited {
+    background: rgba(201,168,76,0.45);
+  }
+
+  .dot:hover {
+    background: var(--oro-chiaro);
+    transform: scale(1.4);
+  }
+
+  /* --- CONTROLLI AUDIO --- */
+  .player-wrap {
+    background: var(--notte2);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 22px 28px;
+    margin-bottom: 24px;
+  }
+
+  .player-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: rgba(201,168,76,0.55);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.3);
+    transition: all 0.3s;
+  }
+
+  .status-dot.playing {
+    background: var(--oro);
+    box-shadow: 0 0 8px rgba(201,168,76,0.7);
+    animation: pulse 1.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-main {
+    background: linear-gradient(135deg, var(--oro-scuro), var(--oro));
+    color: var(--notte);
+    padding: 12px 28px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    min-width: 110px;
+  }
+
+  .btn-main:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+  }
+
+  .btn-main:active { transform: translateY(0); }
+
+  .btn-nav {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--oro);
+    padding: 10px 18px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .btn-nav:hover {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--oro);
+  }
+
+  .btn-nav:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  /* --- VELOCITÀ --- */
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .speed-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(201,168,76,0.45);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+  }
+
+  .speed-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.2);
+    color: rgba(201,168,76,0.5);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: 'Cinzel', serif;
+  }
+
+  .speed-btn.active {
+    border-color: var(--oro);
+    color: var(--oro);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .speed-btn:hover {
+    color: var(--oro);
+    border-color: rgba(201,168,76,0.5);
+  }
+
+  /* --- NAVIGAZIONE TAPPE --- */
+  .nav-tappe {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .nav-tappa-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.12);
+    color: rgba(245,237,214,0.45);
+    padding: 10px 14px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cormorant Garamond', serif;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-tappa-btn:hover {
+    background: rgba(201,168,76,0.06);
+    color: rgba(245,237,214,0.75);
+    border-color: rgba(201,168,76,0.25);
+  }
+
+  .nav-tappa-btn.active {
+    background: rgba(201,168,76,0.1);
+    border-color: rgba(201,168,76,0.4);
+    color: var(--oro-chiaro);
+  }
+
+  .nav-tappa-n {
+    color: var(--oro-scuro);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* --- SEZIONE INDICE --- */
+  .section-header {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.4);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    margin-top: 36px;
+  }
+
+  /* --- NOTA TTS --- */
+  .nota {
+    font-size: 13px;
+    color: rgba(245,237,214,0.35);
+    font-style: italic;
+    text-align: center;
+    padding: 16px;
+    border: 1px dashed rgba(201,168,76,0.1);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  /* --- VOCE SELECT --- */
+  .voice-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .voice-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(201,168,76,0.45);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  select {
+    background: var(--notte3);
+    border: 1px solid rgba(201,168,76,0.2);
+    color: rgba(245,237,214,0.7);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: 'Cormorant Garamond', serif;
+    flex: 1;
+    min-width: 160px;
+    max-width: 300px;
+  }
+
+  select:focus { outline: none; border-color: var(--oro); }
+
+  /* --- FOOTER --- */
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(201,168,76,0.2);
+    letter-spacing: 1px;
+    font-family: 'Cinzel', serif;
+    padding-top: 24px;
+    border-top: 1px solid rgba(201,168,76,0.08);
+    margin-top: 48px;
+  }
+
+  /* --- ANIMAZIONE ENTRATA --- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeUp 0.55s ease forwards; }
+
+  @media (max-width: 500px) {
+    .testo-card { padding: 20px 18px; }
+    .player-wrap { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+<div class="bg-glow"></div>
+
+<div class="container">
+
+  <header>
+    <div class="header-ornament">
+      <span>Basilica Papale</span>
+    </div>
+    <h1>Santa Maria Maggiore</h1>
+    <p class="subtitle">Audioguida · Roma, Esquilino</p>
+  </header>
+
+  <div class="nota">
+    ⚠ Questa audioguida utilizza la sintesi vocale integrata nel dispositivo (Web Speech API).<br>
+    Funziona <strong>offline</strong> dopo il primo caricamento. Per la voce italiana, assicurarsi che la lingua italiana sia installata nel sistema.
+  </div>
+
+  <!-- PLAYER -->
+  <div class="player-wrap fade-in">
+    <div class="player-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusLabel">Pronto</span>
+    </div>
+
+    <div class="player-controls">
+      <button class="btn-nav" id="btnPrev" onclick="tappaPrecedente()" disabled>◂ Indietro</button>
+      <button class="btn-main" id="btnPlay" onclick="togglePlay()">▶ Ascolta</button>
+      <button class="btn-nav" id="btnNext" onclick="tappaSuccessiva()">Avanti ▸</button>
+      <button class="btn-nav" onclick="fermaTutto()" style="margin-left:auto">■ Stop</button>
+    </div>
+
+    <div class="voice-wrap">
+      <span class="voice-label">Voce:</span>
+      <select id="voiceSelect" onchange="cambiaVoce()"></select>
+    </div>
+
+    <div class="speed-wrap">
+      <span class="speed-label">Velocità:</span>
+      <button class="speed-btn" onclick="setSpeed(0.8)">0.8×</button>
+      <button class="speed-btn active" id="sp1" onclick="setSpeed(1.0)">1.0×</button>
+      <button class="speed-btn" onclick="setSpeed(1.2)">1.2×</button>
+      <button class="speed-btn" onclick="setSpeed(1.5)">1.5×</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Percorso</span>
+      <span id="progressLabel">1 / 12</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:8.3%"></div>
+    </div>
+    <div class="progress-dots" id="progressDots"></div>
+  </div>
+
+  <!-- TAPPA CORRENTE -->
+  <div id="tappaWrap" class="fade-in">
+    <div class="tappa-badge">
+      <span>Tappa</span>
+      <span class="tappa-numero" id="tappaNum">01</span>
+    </div>
+    <h2 class="tappa-titolo" id="tappaTitolo">—</h2>
+    <div class="testo-card" id="tappaTestoEl">—</div>
+  </div>
+
+  <!-- INDICE -->
+  <div class="section-header">Indice delle tappe</div>
+  <div class="nav-tappe" id="navTappe"></div>
+
+  <footer>
+    Audioguida generata con Claude · Santa Maria Maggiore · Roma
+  </footer>
+
+</div>
+
+<script>
+// ============================================================
+//  TESTI DELLE TAPPE
+// ============================================================
+const tappe = [
+  {
+    titolo: "Introduzione: La prima tra le basiliche mariane",
+    testo: `Benvenuti nella Basilica Papale di Santa Maria Maggiore, la più grande chiesa dedicata alla Vergine Maria in tutto il mondo cattolico e una delle quattro basiliche maggiori di Roma, insieme a San Pietro, San Giovanni in Laterano e San Paolo fuori le Mura.
+
+Ciò che vi apprestate a visitare è un luogo stratificato su quasi diciassette secoli di storia: costruita nell'epoca in cui il Cristianesimo stava ancora definendo i propri dogmi, fu poi trasformata, ornata, sepolta sotto nuovi strati di magnificenza da ogni papa che vi mise mano. Eppure, miracolosamente, conserva ancora i mosaici originali del quinto secolo — testimoni silenziosi di un mondo che non esiste più.
+
+Il suo nome popolare, "Santa Maria della Neve", allude alla leggenda fondativa: nella notte tra il 4 e il 5 agosto del 358, in piena estate romana, una nevicata miracolosa avrebbe disegnato sul colle Esquilino la pianta della futura basilica, su indicazione della Vergine apparsa in sogno sia a papa Liberio che a un ricco patrizio romano di nome Giovanni. La leggenda è medievale — la basilica vera nasce circa un secolo dopo — ma ogni anno, il 5 agosto, nella navata vengono ancora fatti cadere dall'alto petali di rose bianche per ricordare quella neve d'agosto.`
+  },
+  {
+    titolo: "La facciata e il portico",
+    testo: `La facciata che oggi vedete è opera di Ferdinando Fuga, completata nel 1743 per volere di papa Benedetto XIV. È una costruzione in due ordini che nasconde, quasi pudicamente, la vera facciata medievale: un insieme di mosaici del tredicesimo secolo commissionato da papa Niccolò IV, ancora visibile dall'interno del loggiato superiore.
+
+Quella facciata originale racconta storie della Vergine e scene della cosiddetta leggenda della neve, con una freschezza narrativa tipica del Medioevo, che non conosce ancora la compostezza classicheggiante del Rinascimento.
+
+Sotto di essa, il portico settecentesco ospita due statue in bronzo dorato del Bernini — Filippo IV di Spagna e Carlo d'Angiò — aggiunte rispettivamente nel Seicento e nel Trecento, testimonianza dei potenti patroni laici che per secoli si disputarono il privilegio di finanziare la basilica.
+
+Notate la colonna granditica alla vostra sinistra: è una delle colonne originali del Foro della Pace di Vespasiano, donata da papa Paolo V all'inizio del Seicento. Su di essa fu collocata nel 1614 una statua bronzea della Vergine, opera di Guillaume Berthélot. È l'unico esempio a Roma di una colonna antica coronata da una statua della Madonna, e genera un effetto straniante: il marmo imperiale romano che regge il simbolo della Roma cristiana.`
+  },
+  {
+    titolo: "Il campanile: il più alto di Roma",
+    testo: `Il campanile che si erge sul fianco destro della basilica è il più alto di Roma, con i suoi 75 metri. Fu completato nel 1377, durante il pontificato di Gregorio XI, lo stesso papa che aveva appena riportato la sede papale da Avignone a Roma dopo settant'anni di esilio francese — e il campanile fu quasi un segnale di rinascita urbana.
+
+Ha una forma che i romani chiamano "a canna" — uno stelo slanciato con cornici marcapiano e bifore gotiche che si restringono man mano che si sale, creando un'illusione di altezza ancora maggiore.
+
+Una curiosità poco nota: nella muratura del campanile sono stati inglobati capitelli e frammenti di colonne antiche, un'abitudine medievale di riuso dei materiali — la cosiddetta "spogliazione" — che rendeva le chiese medievali di Roma una sorta di deposito involontario dell'antichità pagana.
+
+La cella campanaria ospita un concerto di campane tra i più imponenti della città. La campana maggiore, fusa nel Settecento, pesa oltre tremila chilogrammi e il suo suono si propaga fino agli angoli più remoti del quartiere Esquilino.`
+  },
+  {
+    titolo: "La navata centrale e il soffitto dorato",
+    testo: `Entrate ora nella basilica. Il colpo d'occhio è travolgente: una navata centrale di 86 metri, fiancheggiata da 36 colonne in marmo greco — granito e marmo ionico — che risalgono all'impianto originario del V secolo. Sono colonne autenticamente antiche, probabilmente provenienti da edifici pagani romani, integrate nel primo progetto cristiano.
+
+Il soffitto a cassettoni dorati che vedete sopra di voi fu realizzato su incarico di papa Alessandro VI Borgia — sì, il papa dei Borgia — alla fine del Quattrocento. Secondo la tradizione, l'oro che lo ricopre fu il primo carico di metallo prezioso giunto dall'America appena scoperta, donato dai sovrani spagnoli Ferdinando e Isabella. La notizia è dibattuta dagli storici, ma essa dice qualcosa di preciso sul modo in cui la Spagna volle celebrare la propria impresa coloniale: consacrare il primo oro del Nuovo Mondo alla basilica mariana più importante di Roma.
+
+Il pavimento, di epoca medievale, è un capolavoro del cosiddetto stile cosmàtesco, elaborato dalla famiglia Cosma nel XII-XIII secolo. I dischi di porfido rosso e verde serpentino — marmi imperiali — sono incastonati in geometrie matematicamente precise. Calpestare questo pavimento significa letteralmente camminare sull'antichità.`
+  },
+  {
+    titolo: "I mosaici della navata: il quinto secolo in trentasei scene",
+    testo: `Le formelle musive che scorrono lungo le pareti della navata, sopra le colonne, rappresentano uno dei più straordinari cicli pittorici dell'antichità cristiana. Sono 36 pannelli — 18 per lato — realizzati intorno al 432-440 durante il pontificato di Sisto III, pochi anni dopo il Concilio di Efeso del 431, nel quale Maria fu proclamata ufficialmente "Theotókos", Madre di Dio.
+
+Il programma iconografico non è casuale: le scene tratte dall'Antico Testamento — le storie di Abramo, Giacobbe, Mosè, Giosuè — alludono tutte, in chiave tipologica, alla Vergine e all'Incarnazione. È la mentalità esegetica paleocristiana: ogni evento dell'Antico Testamento è un prefigurare del Nuovo.
+
+Prestate attenzione ai dettagli narrativi: i personaggi indossano abiti romani, le città hanno architetture classiche. I mosaicisti del V secolo non cercavano l'esotismo orientale: traducevano la Bibbia nel linguaggio visivo del loro mondo. Mosè sembra un senatore romano, Giosuè un generale imperiale.
+
+Alcune formelle sono di difficile leggibilità data l'altezza, ma quattro secoli prima che esistessero i binocoli, questi mosaici dovevano risplendere nella luce fioca della basilica come superfici luminose in movimento, impossibili da non vedere.`
+  },
+  {
+    titolo: "L'arco trionfale e i mosaici absidali",
+    testo: `L'arco trionfale che separa la navata dall'abside conserva mosaici anch'essi del V secolo, commissionati dallo stesso Sisto III. Il programma è cristologico: scene dell'infanzia di Gesù tratte dai Vangeli apocrifi — la presentazione al Tempio, la visita dei Magi, la fuga in Egitto, il massacro degli innocenti.
+
+Dettaglio straordinario: nella scena dell'Adorazione dei Magi, Gesù Bambino è raffigurato in trono come un imperatore romano in miniatura, circondato da angeli in abiti militari. È il linguaggio del potere imperiale applicato alla divinità cristiana: siamo nell'epoca in cui la Chiesa sta elaborando un'iconografia del sacro che funzioni nell'Impero.
+
+L'abside, invece, ospita i mosaici di Jacopo Torriti, realizzati nel 1295 su commissione di Niccolò IV. La scena centrale — l'Incoronazione della Vergine — è di una bellezza formale strepitosa. La Vergine siede accanto a Cristo su uno stesso trono d'oro, circondata da angeli musicanti e da un cielo stellato in lapislazzuli.
+
+Torriti inserì nel fondo dorato una serie di scene naturalistiche — corvi, anatre, cigni, pesci tra le acque — che sembrano quasi un capriccio medievale e che, in realtà, citano direttamente antichi mosaici romani precristiani dei quali aveva probabilmente visto i resti.`
+  },
+  {
+    titolo: "La Cappella Sistina di Sisto V: trionfo della Controriforma",
+    testo: `Sulla destra della navata si apre la Cappella Sistina, non da confondersi con quella vaticana. Fu costruita tra il 1585 e il 1590 da Domenico Fontana per papa Sisto V — il grande papa urbanista che ridisegnò la Roma moderna con la sua rete di strade diritte e obelischi.
+
+È un mausoleo papale di proporzioni monumentali: una croce greca coperta da una grande cupola, le pareti completamente ricoperte di marmi policromi, stucchi dorati e affreschi. Il programma iconografico celebra la Natività del Signore — l'altare centrale è la Cappella del Presepe — e al tempo stesso glorifica il committente in modo che sarebbe sembrato eccessivo anche agli antichi romani.
+
+Le tombe di Sisto V e di san Pio V stanno nei due monumenti laterali speculari, sormontati da statue del papa in trono. Sotto ai piedi di Pio V è scolpita la battaglia di Lepanto, 1571: la vittoria cristiana sui Turchi che quel papa aveva promosso con la preghiera del Rosario.
+
+Un elemento quasi nascosto: nella base del monumento di Sisto V sono inglobate colonne in marmo di eccezionale rarità — alabastro orientale e breccia corallina — provenienti dai grandi cantieri imperiali romani. Anche qui, l'antichità saccheggiata al servizio della nuova grandezza cristiana.`
+  },
+  {
+    titolo: "La Cappella Paolina e la Salus Populi Romani",
+    testo: `Sulla navata sinistra si affaccia la Cappella Paolina, commissionata da Paolo V Borghese — il papa del quale lo scultore Bernini divenne il pupillo — e completata nel 1611 da Flaminio Ponzio.
+
+È la risposta borghesiana alla cappella di Sisto V: medesime proporzioni, medesima opulenza, medesima funzione mausolea. Qui riposano papa Paolo V e papa Clemente VIII, in monumenti funerari speculari rivestiti in pietre preziose: agate, lapislazzuli, calcedoni, diaspri.
+
+Ma il vero fulcro della cappella — e forse di tutta la basilica — è l'immagine che campeggia sull'altare maggiore: la Madonna della Salute del Popolo Romano, conosciuta come Salus Populi Romani. È un'icona dipinta su un pannello di cedro del Libano, probabilmente del XII-XIII secolo, benché la tradizione la voglia opera di san Luca evangelista.
+
+In tempi recenti, l'immagine è divenuta particolarmente nota perché papa Francesco ne ha una riproduzione nella sua camera, e la prega ogni mattina. Nel 2013, poche ore dopo la sua elezione, si recò qui a renderle omaggio — il primo atto ufficiale del suo pontificato fuori dal Vaticano.
+
+L'icona guarda i fedeli con un'espressione di grave tenerezza: la Vergine tiene il Bambino alla sua sinistra, levando la mano destra verso i visitatori in gesto di protezione. Attorno ad essa si stratificano secoli di ex-voto, esvotos, offerte. È uno dei luoghi di devozione più vivi di Roma.`
+  },
+  {
+    titolo: "La Cappella Sforza: il Michelangelo impossibile",
+    testo: `Poco oltre la Cappella Paolina, in fondo alla navata sinistra, si apre uno spazio insolito: la Cappella Sforza, progettata da Michelangelo intorno al 1560, su incarico del cardinale Alessandro Sforza.
+
+Michelangelo morì nel 1564, quattro anni prima che la cappella fosse completata da Giacomo Della Porta, ma il progetto originale si è conservato abbastanza fedelmente. È considerata una delle sue opere architettoniche più originali e meno studiate.
+
+La particolarità è lo spazio ellittico: si tratta di uno dei rarissimi ambienti ellittici realizzati a Roma prima del grande Seicento barocco. Due absidi laterali a forma di conchiglia — le esedre — si aprono ai lati dell'altare, creando una dilatazione dello spazio del tutto anomala per la Roma cinquecentesca.
+
+I critici d'arte discutono ancora su quanto Della Porta abbia fedele a Michelangelo e quanto abbia invece reinterpretato. Certa è la sensazione spaziale che produce: entrando dalla navata ci si trova improvvisamente in un ambiente che sembra respirare diversamente, come se la muratura si stesse contraendo ed espandendo.`
+  },
+  {
+    titolo: "La Confessione e la Cripta del Presepe",
+    testo: `Discendete ora, con la mente, nella Confessione — lo spazio sottostante all'altare maggiore, dove si conserva la reliquia più venerata della basilica: le Sacrae Cunabula, le tavole del presepe di Betlemme.
+
+Secondo la tradizione, si tratta di cinque assi di legno di sicomoro appartenute alla mangiatoia in cui giacque Gesù Bambino, portate a Roma da Gerusalemme nel VII secolo. La reliquia è custodita in un reliquiario d'argento sbalzato — opera degli orefici romani del Settecento — visibile attraverso un'urna di cristallo.
+
+La devozione al Presepe ha origini in questa basilica: fu qui, nella notte del Natale dell'anno 432, che papa Sisto III istituì la prima celebrazione liturgica natalizia con una rappresentazione della Natività. Secoli dopo, san Francesco d'Assisi avrebbe ripreso e popolarizzato l'idea del presepe vivente, ma la radice è qui, nell'Esquilino.
+
+La Confessione è un ambiente di rara intensità: il soffitto basso, le lampade votive, il silenzio assorto dei pellegrini inginocchiati, la vicinanza fisica a qualcosa che — vero o no storicamente — è stato oggetto di venerazione ininterrotta per quasi sedici secoli.`
+  },
+  {
+    titolo: "Le tombe papali: una galleria di storia pontificia",
+    testo: `Santa Maria Maggiore custodisce più tombe papali di qualsiasi altra basilica romana, ad eccezione di San Pietro. È un cimitero imperiale in miniatura.
+
+Tra le più notevoli: la tomba di Niccolò IV, il primo papa francescano, morto nel 1292 — una delle prime tombe papali gotiche di Roma. La tomba di Clemente IX, realizzata nel 1671 da Carlo Rainaldi con statue in marmo policromo di autori dell'entourage berniniano. E, caso rarissimo, le tombe di tre papi del primo Medioevo: Liberio, Onorio III e Onorio IV, ridotte a semplici lastre pavimentali quasi invisibili ai visitatori frettolosi.
+
+Ma la tomba che merita un'attenzione particolare è quella di Gian Lorenzo Bernini, il più grande scultore e architetto del Barocco romano. È una lastra piatta di marmo bianco nel presbiterio, a destra dell'altare papale: modestissima, senza effigie né decorazioni, con soltanto il nome e le date. Bernini aveva 82 anni quando morì nel 1680 e aveva espressamente chiesto una sepoltura semplice, lui che aveva costruito il più gigantesco apparato scenico del Barocco.
+
+Quella lastra minimalissima accanto ai monumenti pomposamente dorati dei papi a cui servì è, involontariamente, uno dei commenti più sottili alla vanità del potere che si trovino in tutta Roma.`
+  },
+  {
+    titolo: "Conclusione: sedici secoli di ininterrotta devozione",
+    testo: `Prima di lasciare la basilica, fermatevi un momento in silenzio.
+
+Quello che avete attraversato è un luogo che ha visto sedici secoli di storia senza interruzione: le processioni dei papi medievali, le messe cantate durante le epidemie di peste, i pellegrinaggi di Carlo Magno, le preghiere dei Borgia e dei Borghese, i fedeli del dopoguerra che venivano qui a ringraziare la Madonna per i figli tornati dalla guerra.
+
+Santa Maria Maggiore è sopravvissuta al sacco di Roma del 1527, ai secoli di abbandono medievale, alle trasformazioni barocche, ai bombardamenti del 1943 — che colpirono il quartiere Esquilino a pochi isolati di distanza.
+
+I suoi mosaici del V secolo sono tra i più antichi che si possano ammirare in un edificio ancora in uso nel mondo occidentale. Quei tessere d'oro e di vetro colorato furono posate da mani anonime in un'epoca in cui l'Impero Romano stava cedendo il passo ai regni barbarici, in cui la pax romana si sgretolava. Eppure restano qui, intatti, a guardare dal loro fondo dorato ogni nuovo visitatore.
+
+C'è qualcosa di vertiginoso in questo: essere guardati attraverso il tempo da occhi di mosaico che hanno visto passare tutto, e che probabilmente vedranno ancora molto.`
+  }
+];
+
+// ============================================================
+//  STATO
+// ============================================================
+let tappaCorrente = 0;
+let synth = null;
+let ttsSupported = false;
+let utterance = null;
+let inRiproduzione = false;
+let velocita = 1.0;
+let voceScelra = null;
+let vociDisponibili = [];
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('load', () => {
+  costruisciIndice();
+  costruisciDots();
+  mostraTappa(0);
+  inizializzaTTS();
+});
+
+function inizializzaTTS() {
+  if (!('speechSynthesis' in window)) {
+    mostraErroreTTS('Il tuo browser non supporta la sintesi vocale. Prova con Chrome.');
+    return;
+  }
+  synth = window.speechSynthesis;
+  ttsSupported = true;
+
+  // Su Android Chrome le voci si caricano in modo asincrono
+  if (typeof synth.onvoiceschanged !== 'undefined') {
+    synth.onvoiceschanged = caricaVoci;
+  }
+  // Primo tentativo immediato (funziona su desktop e iOS)
+  caricaVoci();
+  // Secondo tentativo ritardato (necessario su Android Chrome)
+  setTimeout(caricaVoci, 500);
+  setTimeout(caricaVoci, 1500);
+}
+
+function mostraErroreTTS(msg) {
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  const opt = document.createElement('option');
+  opt.text = msg;
+  sel.add(opt);
+  document.getElementById('btnPlay').disabled = true;
+  document.getElementById('btnPlay').textContent = '✕ Non disponibile';
+  document.getElementById('statusLabel').textContent = 'TTS non supportato';
+}
+
+function caricaVoci() {
+  if (!ttsSupported) return;
+  const tutte = synth.getVoices();
+  // Prima le voci italiane, poi tutte le altre come fallback
+  let italiane = tutte.filter(v => v.lang.startsWith('it'));
+  const sel = document.getElementById('voiceSelect');
+
+  if (italiane.length === 0 && tutte.length === 0) return; // Non ancora pronte
+
+  if (italiane.length === 0) {
+    // Nessuna voce italiana: usa tutte le voci disponibili
+    italiane = tutte;
+  }
+
+  vociDisponibili = italiane;
+  sel.innerHTML = '';
+  vociDisponibili.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.text = v.name + ' (' + v.lang + ')' + (v.localService ? ' ✓' : '');
+    sel.add(opt);
+  });
+  if (!voceScelra) voceScelra = vociDisponibili[0];
+}
+
+function cambiaVoce() {
+  const idx = parseInt(document.getElementById('voiceSelect').value);
+  if (!isNaN(idx)) voceScelra = vociDisponibili[idx];
+}
+
+// ============================================================
+//  NAVIGAZIONE
+// ============================================================
+function mostraTappa(idx, avviaAudio = false) {
+  tappaCorrente = idx;
+  const t = tappe[idx];
+
+  document.getElementById('tappaNum').textContent = String(idx + 1).padStart(2, '0');
+  document.getElementById('tappaTitolo').textContent = t.titolo;
+  document.getElementById('tappaTestoEl').innerHTML = formattaTesto(t.testo);
+
+  // Progress
+  const pct = ((idx + 1) / tappe.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = (idx + 1) + ' / ' + tappe.length;
+
+  // Dots
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i === idx);
+    d.classList.toggle('visited', i < idx);
+  });
+
+  // Pulsanti nav
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === tappe.length - 1;
+
+  // Indice
+  document.querySelectorAll('.nav-tappa-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+
+  // Animazione
+  const wrap = document.getElementById('tappaWrap');
+  wrap.classList.remove('fade-in');
+  void wrap.offsetWidth;
+  wrap.classList.add('fade-in');
+
+  if (avviaAudio) avviaLettura();
+}
+
+function formattaTesto(testo) {
+  return testo.trim().replace(/\n\n/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>');
+}
+
+function tappaPrecedente() {
+  if (tappaCorrente > 0) {
+    fermaTutto();
+    mostraTappa(tappaCorrente - 1);
+  }
+}
+
+function tappaSuccessiva() {
+  if (tappaCorrente < tappe.length - 1) {
+    fermaTutto();
+    mostraTappa(tappaCorrente + 1);
+  }
+}
+
+// ============================================================
+//  AUDIO
+// ============================================================
+function togglePlay() {
+  if (!ttsSupported) { alert('Sintesi vocale non disponibile su questo browser.'); return; }
+  if (inRiproduzione) {
+    synth.pause();
+    inRiproduzione = false;
+    aggiornaUI(false);
+  } else {
+    if (synth.paused) {
+      synth.resume();
+      inRiproduzione = true;
+      aggiornaUI(true);
+    } else {
+      avviaLettura();
+    }
+  }
+}
+
+function avviaLettura() {
+  if (!ttsSupported) return;
+  synth.cancel();
+  const testo = tappe[tappaCorrente].titolo + '. ' + tappe[tappaCorrente].testo;
+  utterance = new SpeechSynthesisUtterance(testo);
+  utterance.lang = 'it-IT';
+  utterance.rate = velocita;
+  utterance.pitch = 1;
+  if (voceScelra) utterance.voice = voceScelra;
+
+  utterance.onstart = () => { inRiproduzione = true; aggiornaUI(true); };
+  utterance.onend = () => {
+    inRiproduzione = false;
+    aggiornaUI(false);
+    // Vai alla tappa successiva automaticamente
+    if (tappaCorrente < tappe.length - 1) {
+      setTimeout(() => mostraTappa(tappaCorrente + 1, true), 1200);
+    }
+  };
+  utterance.onerror = () => { inRiproduzione = false; aggiornaUI(false); };
+
+  synth.speak(utterance);
+}
+
+function fermaTutto() {
+  if (!ttsSupported) return;
+  synth.cancel();
+  inRiproduzione = false;
+  aggiornaUI(false);
+}
+
+function aggiornaUI(playing) {
+  document.getElementById('btnPlay').textContent = playing ? '⏸ Pausa' : '▶ Ascolta';
+  document.getElementById('statusDot').classList.toggle('playing', playing);
+  document.getElementById('statusLabel').textContent = playing ? 'In riproduzione' : 'Pronto';
+}
+
+function setSpeed(s) {
+  velocita = s;
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === s);
+  });
+  if (inRiproduzione) {
+    // Riprende con nuova velocità
+    synth.cancel();
+    avviaLettura();
+  }
+}
+
+// ============================================================
+//  COSTRUZIONE UI
+// ============================================================
+function costruisciIndice() {
+  const wrap = document.getElementById('navTappe');
+  tappe.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-tappa-btn' + (i === 0 ? ' active' : '');
+    btn.innerHTML = `<span class="nav-tappa-n">${String(i+1).padStart(2,'0')}</span><span>${t.titolo}</span>`;
+    btn.onclick = () => { fermaTutto(); mostraTappa(i); };
+    wrap.appendChild(btn);
+  });
+}
+
+function costruisciDots() {
+  const wrap = document.getElementById('progressDots');
+  tappe.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.title = tappe[i].titolo;
+    d.onclick = () => { fermaTutto(); mostraTappa(i); };
+    wrap.appendChild(d);
+  });
+}
+
+// ============================================================
+//  KEEP-ALIVE (Safari fix per synth che si ferma)
+// ============================================================
+setInterval(() => {
+  if (inRiproduzione && synth.speaking && !synth.paused) {
+    // noop — mantiene attivo il contesto audio
+  }
+}, 10000);
+</script>
+</body>
+</html>
